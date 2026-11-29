@@ -31,6 +31,7 @@
 
 ### 共有するものと、個人のものがある（RLS が2種類）
 
+- **貯金箱**（`jar_entries`。良いこと貯金・ゲップオナラ貯金）も2人で共有だが、ポリシーは操作ごとに分けてある（0016 を参照）。「お金」の画面とは別もの。
 - **予定・欲しいもの**（`events` / `event_presets` / `wishes`）は2人で共有。ポリシーは `is_member()`（`members` に登録された人なら全部読み書きできる）。
 - **お金**（`fixed_costs` / `fixed_payments` / `incomes` / `income_actuals` / `savings_goals` / `savings_entries` / `one_offs`）は個人ごと。
   ポリシーは `user_id = auth.uid()`。相手の行は返ってこない。
@@ -55,6 +56,7 @@
 | `0013_timetree_links.sql` | TimeTree に書き込んだ予定との対応表（`timetree_links`）。サービスキーだけが使う |
 | `0014_external_delete.sql` | TimeTree の予定を消す依頼（`delete_requested_at`）と、くり返しの印（`recurring`） |
 | `0015_wish_image.sql` | 欲しいものの写真（`wishes.image_url`） |
+| `0016_jars.sql` | 2つの貯金箱（`jar_entries`）。2人とも見える。消せるのは入れた本人だけ |
 
 新しい SQL を追加するときは、既存ファイルを書き換えず**連番で追加**する。
 
