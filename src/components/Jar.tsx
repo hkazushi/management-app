@@ -61,7 +61,10 @@ export function JarHistory({
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-ink">{line(e, who.name, by.name, ids.length)}</p>
               {e.memo && <p className="text-xs font-bold text-ink/70">{e.memo}</p>}
-              <p className="text-[11px] text-muted">{fmtStamp(e.created_at)}</p>
+              <p className="text-[11px] text-muted">
+                {fmtStamp(e.created_at)}
+                {e.kind === "gas" && (e.paid_at ? "・入れた" : "・まだ入れていない")}
+              </p>
             </div>
             <span className="display shrink-0 text-sm">+{yen(JAR_YEN * ids.length)}</span>
             {e.created_by === me && (
@@ -78,10 +81,10 @@ export function JarHistory({
   );
 }
 
-export function JarMissing() {
+export function JarMissing({ file = "0016_jars.sql" }: { file?: string }) {
   return (
     <p className="card bg-danger p-4 text-sm font-bold text-white">
-      データベースの準備が終わっていません。Supabase の SQL Editor で supabase/migrations/0016_jars.sql を実行してください。
+      データベースの準備が終わっていません。Supabase の SQL Editor で supabase/migrations/{file} を実行してください。
     </p>
   );
 }

@@ -124,4 +124,5 @@ export type JarEntry = {
   memo: string | null;
   created_by: string;
   created_at: string;
+  paid_at?: string | null; // gas だけ。本物の貯金箱に入れた時刻（0017）。null はまだ
 };

@@ -28,6 +28,13 @@ export async function addGas(memberId: string) {
   revalidatePath("/", "layout");
 }
 
+// ゲップオナラ貯金：本物の貯金箱にお金を入れたら押す。その人の「まだ入れていない分」がまとめて完了になる
+export async function settleGas(memberId: string) {
+  const supabase = await createClient();
+  await supabase.rpc("settle_gas", { p_member: memberId });
+  revalidatePath("/", "layout");
+}
+
 // 押しまちがいの取り消し。自分が入れた行しか消えない（RLS）
 export async function undoJar(ids: string[]) {
   if (ids.length === 0) return;

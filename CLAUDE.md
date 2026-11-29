@@ -57,6 +57,7 @@
 | `0014_external_delete.sql` | TimeTree の予定を消す依頼（`delete_requested_at`）と、くり返しの印（`recurring`） |
 | `0015_wish_image.sql` | 欲しいものの写真（`wishes.image_url`） |
 | `0016_jars.sql` | 2つの貯金箱（`jar_entries`）。2人とも見える。消せるのは入れた本人だけ |
+| `0017_jar_paid.sql` | ゲップオナラ貯金の「入れた」印（`jar_entries.paid_at`）と、完了にする関数 `settle_gas()` |
 
 新しい SQL を追加するときは、既存ファイルを書き換えず**連番で追加**する。
 

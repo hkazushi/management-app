@@ -7,20 +7,24 @@ import { onColor } from "@/lib/colors";
 import { yen } from "@/lib/format";
 import { JAR_YEN, loadJar } from "@/lib/jar";
 import { currentUserId, getMembers } from "@/lib/members";
-import { addGas } from "../jar-actions";
+import { addGas, settleGas } from "../jar-actions";
 
-// ゲップオナラ貯金：した人のボタンを押すと 100 円。どちらが押してもよい。貯まった分は2人の合計で出す。
+// ゲップオナラ貯金：した人のボタンを押すと 100 円が「まだ入れていない分」に付く。
+// 本物の貯金箱に入れて「完了」を押すと、「貯まった分」（2人の合計）に移る。
 export default async function GasPage() {
   const supabase = await createClient();
   const [me, members] = await Promise.all([currentUserId(supabase), getMembers(supabase)]);
   const jar = await loadJar(supabase, "gas", members);
-  const total = Object.values(jar.counts).reduce((a, b) => a + b, 0);
+  const all = Object.values(jar.counts).reduce((a, b) => a + b, 0);
+  const waiting = Object.values(jar.unpaid).reduce((a, b) => a + b, 0);
+  const total = all - waiting; // 貯金箱に入れ終わった分
+  const owing = members.filter((m) => (jar.unpaid[m.user_id] ?? 0) > 0);
 
   return (
     <section className="stagger space-y-5">
       <PageTitle title="ゲップオナラ貯金" label="OOPS JAR" tone="bg-primary text-[#FAF4E4]" mascot="manul" />
 
-      {jar.error && <JarMissing />}
+      {jar.error && <JarMissing file="0017_jar_paid.sql" />}
 
       <div className="card space-y-2.5 p-4">
         <p className="text-xs font-bold text-muted">した人のボタンを押す（1回 {yen(JAR_YEN)}）</p>
@@ -40,6 +44,38 @@ export default async function GasPage() {
           ))}
         </div>
       </div>
+
+      {owing.length > 0 && (
+        <div className="space-y-3">
+          <SectionTitle>まだ入れていない分</SectionTitle>
+          <ul className="space-y-2">
+            {owing.map((m) => {
+              const n = jar.unpaid[m.user_id] ?? 0;
+              return (
+                <li key={m.user_id} className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-3.5 py-3 shadow-hard">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: m.color }} />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-bold text-muted">
+                      {m.name}・{n}回
+                    </p>
+                    <p className="display text-[22px] leading-tight text-ink">{yen(n * JAR_YEN)}</p>
+                  </div>
+                  <ActionForm
+                    action={settleGas.bind(null, m.user_id)}
+                    confirmText={`${m.name}の ${yen(n * JAR_YEN)} を貯金箱に入れましたか？`}
+                    cheer="貯金箱に入りました"
+                  >
+                    <button type="submit" className="btn-primary !px-4 !py-2.5">
+                      <Icon name="check" size={16} />
+                      入れた・完了
+                    </button>
+                  </ActionForm>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
 
       <div className="space-y-3">
         <SectionTitle>貯まった分</SectionTitle>
