@@ -4,6 +4,9 @@ import type { JarEntry, Member } from "@/types/database";
 // 2つの貯金箱（良いこと貯金・ゲップオナラ貯金）。1回が 100 円
 export const JAR_YEN = 100;
 export type JarKind = "good" | "gas";
+// 良いこと貯金で、1回にあげられるポイント
+export const GOOD_CHOICES = [1, 2, 3, 5, 10] as const;
+export const GOOD_MAX = 10;
 
 export type JarData = {
   counts: Record<string, number>; // 人ごとの回数（user_id → 回数）
@@ -19,7 +22,7 @@ export async function loadJar(supabase: SupabaseClient, kind: JarKind, members: 
       .select("id,kind,member_id,memo,created_by,created_at")
       .eq("kind", kind)
       .order("created_at", { ascending: false })
-      .limit(30),
+      .limit(100),
     ...members.map((m) =>
       supabase.from("jar_entries").select("id", { count: "exact", head: true }).eq("kind", kind).eq("member_id", m.user_id),
     ),
@@ -31,6 +34,24 @@ export async function loadJar(supabase: SupabaseClient, kind: JarKind, members: 
     recent: (recentRes.data as unknown as JarEntry[] | null) ?? [],
     error: !!recentRes.error,
   };
+}
+
+// まとめて入れた行（入れた人・相手・時刻が同じ）を1件にする。並びは新しい順のまま
+export type JarGroup = { first: JarEntry; ids: string[] };
+export function groupJar(entries: JarEntry[]): JarGroup[] {
+  const out: JarGroup[] = [];
+  const at = new Map<string, JarGroup>();
+  for (const e of entries) {
+    const key = `${e.created_by}|${e.member_id}|${e.created_at}`;
+    const g = at.get(key);
+    if (g) g.ids.push(e.id);
+    else {
+      const ng = { first: e, ids: [e.id] };
+      at.set(key, ng);
+      out.push(ng);
+    }
+  }
+  return out;
 }
 
 // 記録の日時を「11/29 21:05」の形で出す（日本時間）
