@@ -115,3 +115,13 @@ export type ExternalEvent = {
   recurring?: boolean; // くり返しの予定か（0014 以降）
   delete_requested_at?: string | null; // 「消す」と頼んだ時刻（0014 以降）
 };
+
+// 貯金箱の1回ぶん（0016）。good は「もらった人」、gas は「した人」が member_id
+export type JarEntry = {
+  id: string;
+  kind: "good" | "gas";
+  member_id: string;
+  memo: string | null;
+  created_by: string;
+  created_at: string;
+};

@@ -30,7 +30,9 @@ type IconName =
   | "coin"
   | "left"
   | "right"
-  | "piggy";
+  | "piggy"
+  | "star"
+  | "wind";
 
 const paths: Record<IconName, React.ReactNode> = {
   home: (
@@ -60,6 +62,14 @@ const paths: Record<IconName, React.ReactNode> = {
     <>
       <path d="M4 12.5c0-3.6 3.4-6 7.5-6 1.6 0 3 .3 4.2.9L18.5 6v3c1 .9 1.6 2 1.8 3.2H22v3h-2.2c-.5.9-1.2 1.6-2.1 2.2V20h-3v-1.5h-4V20h-3v-2.6C5.3 16.3 4 14.6 4 12.5Z" />
       <circle cx="15.5" cy="11.5" r=".6" fill="currentColor" />
+    </>
+  ),
+  star: <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />,
+  wind: (
+    <>
+      <path d="M3 9h10.5a2.5 2.5 0 1 0-2.4-3.2" />
+      <path d="M3 13h15a2.5 2.5 0 1 1-2.4 3.2" />
+      <path d="M3 17h7.5a2 2 0 1 1-1.9 2.6" />
     </>
   ),
   mic: (

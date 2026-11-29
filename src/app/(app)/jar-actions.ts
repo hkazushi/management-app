@@ -1,0 +1,32 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { currentUserId, getMembers } from "@/lib/members";
+
+// 良いこと貯金：相手に1ポイントあげる（自分にはあげられない。DB 側でも止めている）
+export async function giveGood(formData: FormData) {
+  const supabase = await createClient();
+  const [me, members] = await Promise.all([currentUserId(supabase), getMembers(supabase)]);
+  const partner = members.find((m) => m.user_id !== me);
+  if (!me || !partner) return;
+  const memo = String(formData.get("memo") ?? "").trim().slice(0, 100) || null;
+  await supabase.from("jar_entries").insert({ kind: "good", member_id: partner.user_id, memo });
+  revalidatePath("/", "layout");
+}
+
+// ゲップオナラ貯金：した人に1回ぶん足す。どちらが押してもよい
+export async function addGas(memberId: string) {
+  const supabase = await createClient();
+  const members = await getMembers(supabase);
+  if (!members.some((m) => m.user_id === memberId)) return;
+  await supabase.from("jar_entries").insert({ kind: "gas", member_id: memberId });
+  revalidatePath("/", "layout");
+}
+
+// 押しまちがいの取り消し。自分が入れた行しか消えない（RLS）
+export async function undoJar(id: string) {
+  const supabase = await createClient();
+  await supabase.from("jar_entries").delete().eq("id", id);
+  revalidatePath("/", "layout");
+}

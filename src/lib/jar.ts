@@ -1,0 +1,45 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { JarEntry, Member } from "@/types/database";
+
+// 2つの貯金箱（良いこと貯金・ゲップオナラ貯金）。1回が 100 円
+export const JAR_YEN = 100;
+export type JarKind = "good" | "gas";
+
+export type JarData = {
+  counts: Record<string, number>; // 人ごとの回数（user_id → 回数）
+  recent: JarEntry[]; // 新しい順の記録
+  error: boolean; // テーブルがまだ無いなど
+};
+
+// 人ごとの回数と、最近の記録を読む。回数は DB に数えさせる（行が増えても全部は読まない）
+export async function loadJar(supabase: SupabaseClient, kind: JarKind, members: Member[]): Promise<JarData> {
+  const [recentRes, ...countRes] = await Promise.all([
+    supabase
+      .from("jar_entries")
+      .select("id,kind,member_id,memo,created_by,created_at")
+      .eq("kind", kind)
+      .order("created_at", { ascending: false })
+      .limit(30),
+    ...members.map((m) =>
+      supabase.from("jar_entries").select("id", { count: "exact", head: true }).eq("kind", kind).eq("member_id", m.user_id),
+    ),
+  ]);
+  const counts: Record<string, number> = {};
+  members.forEach((m, i) => (counts[m.user_id] = countRes[i]?.count ?? 0));
+  return {
+    counts,
+    recent: (recentRes.data as unknown as JarEntry[] | null) ?? [],
+    error: !!recentRes.error,
+  };
+}
+
+// 記録の日時を「11/29 21:05」の形で出す（日本時間）
+export function fmtStamp(ts: string): string {
+  return new Date(ts).toLocaleString("ja-JP", {
+    timeZone: "Asia/Tokyo",
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
