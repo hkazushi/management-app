@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { JarHistory, JarMissing, JarTotals } from "@/components/Jar";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import { yen } from "@/lib/format";
-import { JAR_YEN, loadJar } from "@/lib/jar";
+import { GOOD_CHOICES, JAR_YEN, loadJar } from "@/lib/jar";
 import { currentUserId, getMembers } from "@/lib/members";
 import { giveGood } from "../jar-actions";
 
@@ -28,11 +28,23 @@ export default async function GoodPage() {
       {jar.error && <JarMissing />}
 
       {partner && (
-        <ActionForm action={giveGood} cheer={`${partner.name}に1ポイント`} className="card space-y-2 p-4">
+        <ActionForm action={giveGood} cheer={`${partner.name}にポイントをあげました`} className="card space-y-2 p-4">
           <input name="memo" maxLength={100} placeholder="何がよかった？（書かなくてもOK）" className="input" />
+          {/* 何ポイントあげるか。押して選ぶ（最初は1） */}
+          <div className="flex items-center gap-1.5" role="radiogroup" aria-label="ポイント">
+            {GOOD_CHOICES.map((n) => (
+              <label key={n} className="flex-1 cursor-pointer">
+                <input type="radio" name="points" value={n} defaultChecked={n === 1} className="peer sr-only" />
+                <span className="display block rounded-full border border-line bg-surface py-2 text-center text-base text-muted transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-sun">
+                  {n}
+                </span>
+              </label>
+            ))}
+            <span className="shrink-0 pl-0.5 text-[11px] font-bold text-muted">ポイント</span>
+          </div>
           <button type="submit" className="btn-primary w-full !py-3.5 !text-base">
             <Icon name="star" size={18} />
-            {partner.name}に1ポイントあげる
+            {partner.name}にあげる
           </button>
           <p className="text-center text-[11px] font-bold text-muted">1ポイント = {yen(JAR_YEN)}</p>
         </ActionForm>
@@ -45,7 +57,7 @@ export default async function GoodPage() {
 
       <div className="space-y-3">
         <SectionTitle>最近の記録</SectionTitle>
-        <JarHistory members={members} entries={jar.recent} me={me} line={(_e, who, by) => `${by} → ${who} に1ポイント`} />
+        <JarHistory members={members} entries={jar.recent} me={me} line={(_e, who, by, n) => `${by} → ${who} に${n}ポイント`} />
       </div>
     </section>
   );

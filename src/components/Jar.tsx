@@ -1,7 +1,7 @@
 import { ActionForm } from "@/components/ActionForm";
 import { Icon } from "@/components/Icon";
 import { yen } from "@/lib/format";
-import { JAR_YEN, fmtStamp } from "@/lib/jar";
+import { JAR_YEN, fmtStamp, groupJar } from "@/lib/jar";
 import { whoOf } from "@/lib/members";
 import { undoJar } from "@/app/(app)/jar-actions";
 import type { JarEntry, Member } from "@/types/database";
@@ -47,25 +47,25 @@ export function JarHistory({
   members: Member[];
   entries: JarEntry[];
   me: string | null;
-  line: (e: JarEntry, who: string, by: string) => string; // 1行の文
+  line: (e: JarEntry, who: string, by: string, n: number) => string; // 1行の文（n はまとめた数）
 }) {
   if (entries.length === 0) return <p className="rounded-2xl border border-dashed border-line px-3 py-5 text-center text-sm text-muted">まだ記録がありません</p>;
   return (
     <ul className="space-y-2">
-      {entries.map((e) => {
+      {groupJar(entries).slice(0, 30).map(({ first: e, ids }) => {
         const who = whoOf(members, e.member_id);
         const by = whoOf(members, e.created_by);
         return (
           <li key={e.id} className="flex items-center gap-2.5 rounded-2xl border border-line bg-surface px-3 py-2">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: who.color }} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-bold text-ink">{line(e, who.name, by.name)}</p>
+              <p className="text-sm font-bold text-ink">{line(e, who.name, by.name, ids.length)}</p>
               {e.memo && <p className="text-xs font-bold text-ink/70">{e.memo}</p>}
               <p className="text-[11px] text-muted">{fmtStamp(e.created_at)}</p>
             </div>
-            <span className="display shrink-0 text-sm">+{yen(JAR_YEN)}</span>
+            <span className="display shrink-0 text-sm">+{yen(JAR_YEN * ids.length)}</span>
             {e.created_by === me && (
-              <ActionForm action={undoJar.bind(null, e.id)} confirmText="この記録を取り消しますか？">
+              <ActionForm action={undoJar.bind(null, ids)} confirmText="この記録を取り消しますか？">
                 <button type="submit" aria-label="取り消す" className="p-1 text-faint hover:text-danger">
                   <Icon name="trash" size={15} />
                 </button>
