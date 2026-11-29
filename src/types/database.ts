@@ -126,3 +126,14 @@ export type JarEntry = {
   created_at: string;
   paid_at?: string | null; // gas だけ。本物の貯金箱に入れた時刻（0017）。null はまだ
 };
+
+// 良いこと貯金のポイントを使う請求（0018）。承認されたらその分のポイントが減る
+export type JarClaim = {
+  id: string;
+  user_id: string; // 請求した人
+  points: number;
+  memo: string | null;
+  status: "pending" | "approved" | "rejected";
+  decided_at: string | null;
+  created_at: string;
+};
