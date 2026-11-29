@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { ActionForm } from "@/components/ActionForm";
 import { Icon } from "@/components/Icon";
-import { JarHistory, JarMissing, JarTotals } from "@/components/Jar";
+import { JarHistory, JarMissing } from "@/components/Jar";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import { onColor } from "@/lib/colors";
 import { yen } from "@/lib/format";
@@ -9,7 +9,7 @@ import { JAR_YEN, loadJar } from "@/lib/jar";
 import { currentUserId, getMembers } from "@/lib/members";
 import { addGas } from "../jar-actions";
 
-// ゲップオナラ貯金：した人のボタンを押すと 100 円。どちらが押してもよく、金額は人ごとに貯まる。
+// ゲップオナラ貯金：した人のボタンを押すと 100 円。どちらが押してもよい。貯まった分は2人の合計で出す。
 export default async function GasPage() {
   const supabase = await createClient();
   const [me, members] = await Promise.all([currentUserId(supabase), getMembers(supabase)]);
@@ -18,12 +18,7 @@ export default async function GasPage() {
 
   return (
     <section className="stagger space-y-5">
-      <PageTitle title="ゲップオナラ貯金" label="OOPS JAR" tone="bg-primary text-[#FAF4E4]" mascot="manul">
-        <p className="shrink-0 text-right text-[11px] font-bold leading-tight text-[#FAF4E4]/80">
-          ふたりで
-          <span className="display block text-2xl text-sun">{yen(total * JAR_YEN)}</span>
-        </p>
-      </PageTitle>
+      <PageTitle title="ゲップオナラ貯金" label="OOPS JAR" tone="bg-primary text-[#FAF4E4]" mascot="manul" />
 
       {jar.error && <JarMissing />}
 
@@ -48,7 +43,14 @@ export default async function GasPage() {
 
       <div className="space-y-3">
         <SectionTitle>貯まった分</SectionTitle>
-        <JarTotals members={members} counts={jar.counts} unit="回" />
+        {/* ここは人で分けず、2人の合計を1つで出す */}
+        <div className="card flex items-end justify-between gap-3 p-4">
+          <p className="text-xs font-bold text-muted">
+            ふたりで
+            <span className="display block text-[30px] leading-tight text-ink">{yen(total * JAR_YEN)}</span>
+          </p>
+          <p className="text-sm font-bold text-muted">{total}回</p>
+        </div>
       </div>
 
       <div className="space-y-3">
