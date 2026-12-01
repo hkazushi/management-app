@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { JarEntry, Member } from "@/types/database";
+import type { JarClaim, JarEntry, Member } from "@/types/database";
 
 // 2つの貯金箱（良いこと貯金・ゲップオナラ貯金）。1回が 100 円
 export const JAR_YEN = 100;
@@ -81,4 +81,30 @@ export function fmtStamp(ts: string): string {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+// 良いこと貯金の請求を読み、人ごとの「使ったポイント」と「承認待ちのポイント」を数える
+export type ClaimData = {
+  claims: JarClaim[]; // 新しい順
+  used: Record<string, number>; // 承認された分
+  held: Record<string, number>; // 承認待ちの分（まだ減っていないが、使えない）
+  error: boolean;
+};
+export async function loadClaims(supabase: SupabaseClient, members: Member[]): Promise<ClaimData> {
+  const { data, error } = await supabase
+    .from("jar_claims")
+    .select("id,user_id,points,memo,status,decided_at,created_at")
+    .order("created_at", { ascending: false });
+  const claims = (data as unknown as JarClaim[] | null) ?? [];
+  const used: Record<string, number> = {};
+  const held: Record<string, number> = {};
+  for (const m of members) {
+    used[m.user_id] = 0;
+    held[m.user_id] = 0;
+  }
+  for (const c of claims) {
+    if (c.status === "approved") used[c.user_id] = (used[c.user_id] ?? 0) + c.points;
+    if (c.status === "pending") held[c.user_id] = (held[c.user_id] ?? 0) + c.points;
+  }
+  return { claims, used, held, error: !!error };
 }

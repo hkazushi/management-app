@@ -6,8 +6,18 @@ import { whoOf } from "@/lib/members";
 import { undoJar } from "@/app/(app)/jar-actions";
 import type { JarEntry, Member } from "@/types/database";
 
-// 人ごとの貯まった金額。地の色はその人の色を薄くのせる
-export function JarTotals({ members, counts, unit }: { members: Member[]; counts: Record<string, number>; unit: string }) {
+// 人ごとの貯まった分。大きく出すのは数（ポイント）で、金額は下に小さく添える。地の色はその人の色を薄くのせる
+export function JarTotals({
+  members,
+  counts,
+  unit,
+  note,
+}: {
+  members: Member[];
+  counts: Record<string, number>;
+  unit: string;
+  note?: (m: Member) => string | null; // 金額の下に添える一言
+}) {
   return (
     <ul className="grid grid-cols-2 gap-3">
       {members.map((m) => {
@@ -25,11 +35,12 @@ export function JarTotals({ members, counts, unit }: { members: Member[]; counts
               <span className="h-2.5 w-2.5 rounded-full" style={{ background: m.color }} />
               {m.name}
             </p>
-            <p className="display mt-1 text-[26px] leading-tight text-ink">{yen(n * JAR_YEN)}</p>
-            <p className="text-[11px] font-bold text-ink/60">
-              {n}
-              {unit}
+            <p className="mt-1 text-ink">
+              <span className="display text-[30px] leading-tight">{n}</span>
+              <span className="ml-1 text-xs font-bold text-ink/70">{unit}</span>
             </p>
+            <p className="text-[11px] font-bold text-ink/60">{yen(n * JAR_YEN)}</p>
+            {note?.(m) && <p className="mt-1 text-[10px] font-bold leading-snug text-ink/50">{note(m)}</p>}
           </li>
         );
       })}

@@ -58,6 +58,7 @@
 | `0015_wish_image.sql` | 欲しいものの写真（`wishes.image_url`） |
 | `0016_jars.sql` | 2つの貯金箱（`jar_entries`）。2人とも見える。消せるのは入れた本人だけ |
 | `0017_jar_paid.sql` | ゲップオナラ貯金の「入れた」印（`jar_entries.paid_at`）と、完了にする関数 `settle_gas()` |
+| `0018_jar_claims.sql` | 良いこと貯金のポイントを使う請求（`jar_claims`）と、承認・却下する関数 `decide_claim()` |
 
 新しい SQL を追加するときは、既存ファイルを書き換えず**連番で追加**する。
 
