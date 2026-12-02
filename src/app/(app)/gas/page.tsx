@@ -36,7 +36,7 @@ export default async function GasPage() {
                 className="flex w-full flex-col items-center gap-1 rounded-2xl border border-line py-4 text-base font-bold shadow-hard transition active:scale-[0.97]"
                 style={{ background: m.color, color: onColor(m.color) }}
               >
-                <Icon name="wind" size={24} />
+                <Icon name="imp" size={24} />
                 {m.name}
                 <span className="display text-sm">+{yen(JAR_YEN)}</span>
               </button>
