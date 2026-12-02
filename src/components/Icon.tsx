@@ -32,7 +32,7 @@ type IconName =
   | "right"
   | "piggy"
   | "star"
-  | "wind";
+  | "imp";
 
 const paths: Record<IconName, React.ReactNode> = {
   home: (
@@ -65,11 +65,15 @@ const paths: Record<IconName, React.ReactNode> = {
     </>
   ),
   star: <path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" />,
-  wind: (
+  // 悪いこと貯金の印。角のある、いたずら顔
+  imp: (
     <>
-      <path d="M3 9h10.5a2.5 2.5 0 1 0-2.4-3.2" />
-      <path d="M3 13h15a2.5 2.5 0 1 1-2.4 3.2" />
-      <path d="M3 17h7.5a2 2 0 1 1-1.9 2.6" />
+      <circle cx="12" cy="13.5" r="7" />
+      <path d="M6.7 8.9 5.2 4l4 2.6" />
+      <path d="M17.3 8.9 18.8 4l-4 2.6" />
+      <path d="m8.6 11.6 2.2 1" />
+      <path d="m15.4 11.6-2.2 1" />
+      <path d="M9.3 16.3c1.7 1.2 3.7 1.2 5.4 0" />
     </>
   ),
   mic: (

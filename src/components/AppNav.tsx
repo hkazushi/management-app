@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
 
-type IconName = "home" | "calendar" | "gift" | "coin" | "star" | "wind";
+type IconName = "home" | "calendar" | "gift" | "coin" | "star" | "imp";
 const items: { href: string; label: string; icon: IconName }[] = [
   { href: "/", label: "ホーム", icon: "home" },
   { href: "/calendar", label: "カレンダー", icon: "calendar" },
   { href: "/wishes", label: "欲しいもの", icon: "gift" },
   { href: "/money", label: "お金", icon: "coin" },
   { href: "/good", label: "良いこと", icon: "star" },
-  { href: "/gas", label: "悪いこと", icon: "wind" },
+  { href: "/gas", label: "悪いこと", icon: "imp" },
 ];
 
 function isActive(pathname: string, href: string): boolean {
