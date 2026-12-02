@@ -19,7 +19,7 @@ export async function giveGood(formData: FormData) {
   revalidatePath("/", "layout");
 }
 
-// ゲップオナラ貯金：した人に1回ぶん足す。どちらが押してもよい
+// 悪いこと貯金：した人に1回ぶん足す。どちらが押してもよい
 export async function addGas(memberId: string) {
   const supabase = await createClient();
   const members = await getMembers(supabase);
@@ -28,7 +28,7 @@ export async function addGas(memberId: string) {
   revalidatePath("/", "layout");
 }
 
-// ゲップオナラ貯金：本物の貯金箱にお金を入れたら押す。その人の「まだ入れていない分」がまとめて完了になる
+// 悪いこと貯金：本物の貯金箱にお金を入れたら押す。その人の「まだ入れていない分」がまとめて完了になる
 export async function settleGas(memberId: string) {
   const supabase = await createClient();
   await supabase.rpc("settle_gas", { p_member: memberId });

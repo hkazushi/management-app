@@ -11,7 +11,7 @@ const items: { href: string; label: string; icon: IconName }[] = [
   { href: "/wishes", label: "欲しいもの", icon: "gift" },
   { href: "/money", label: "お金", icon: "coin" },
   { href: "/good", label: "良いこと", icon: "star" },
-  { href: "/gas", label: "ゲップオナラ", icon: "wind" },
+  { href: "/gas", label: "悪いこと", icon: "wind" },
 ];
 
 function isActive(pathname: string, href: string): boolean {

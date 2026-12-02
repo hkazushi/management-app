@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { JarClaim, JarEntry, Member } from "@/types/database";
 
-// 2つの貯金箱（良いこと貯金・ゲップオナラ貯金）。1回が 100 円
+// 2つの貯金箱（良いこと貯金・悪いこと貯金）。1回が 100 円
 export const JAR_YEN = 100;
 export type JarKind = "good" | "gas";
 // 良いこと貯金で、1回にあげられるポイント
@@ -10,7 +10,7 @@ export const GOOD_MAX = 10;
 
 export type JarData = {
   counts: Record<string, number>; // 人ごとの回数（user_id → 回数）
-  unpaid: Record<string, number>; // 人ごとの「まだ入れていない」回数（ゲップオナラ貯金だけ。ほかは 0）
+  unpaid: Record<string, number>; // 人ごとの「まだ入れていない」回数（悪いこと貯金だけ。ほかは 0）
   recent: JarEntry[]; // 新しい順の記録
   error: boolean; // テーブルがまだ無いなど
 };
@@ -28,7 +28,7 @@ export async function loadJar(supabase: SupabaseClient, kind: JarKind, members: 
     ...members.map((m) =>
       supabase.from("jar_entries").select("id", { count: "exact", head: true }).eq("kind", kind).eq("member_id", m.user_id),
     ),
-    // ゲップオナラ貯金は、まだ貯金箱に入れていない分も人ごとに数える
+    // 悪いこと貯金は、まだ貯金箱に入れていない分も人ごとに数える
     ...(gas
       ? members.map((m) =>
           supabase

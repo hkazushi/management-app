@@ -9,7 +9,7 @@ import { JAR_YEN, loadJar } from "@/lib/jar";
 import { currentUserId, getMembers } from "@/lib/members";
 import { addGas, settleGas } from "../jar-actions";
 
-// ゲップオナラ貯金：した人のボタンを押すと 100 円が「まだ入れていない分」に付く。
+// 悪いこと貯金：した人のボタンを押すと 100 円が「まだ入れていない分」に付く。
 // 本物の貯金箱に入れて「完了」を押すと、「貯まった分」（2人の合計）に移る。
 export default async function GasPage() {
   const supabase = await createClient();
@@ -22,7 +22,7 @@ export default async function GasPage() {
 
   return (
     <section className="stagger space-y-5">
-      <PageTitle title="ゲップオナラ貯金" label="OOPS JAR" tone="bg-primary text-[#FAF4E4]" mascot="manul" />
+      <PageTitle title="悪いこと貯金" label="OOPS JAR" tone="bg-primary text-[#FAF4E4]" mascot="manul" />
 
       {jar.error && <JarMissing file="0017_jar_paid.sql" />}
 
