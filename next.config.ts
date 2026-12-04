@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   experimental: {
     staleTimes: { dynamic: 60, static: 60 },
   },
+  // 一時期、アイコンからの起動先を /start にしていた。そのとき追加したアイコンが開けるように残す
+  async redirects() {
+    return [{ source: "/start", destination: "/", permanent: false }];
+  },
 };
 
 export default nextConfig;
