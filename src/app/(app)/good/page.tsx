@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { JarHistory, JarMissing, JarTotals } from "@/components/Jar";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import { yen } from "@/lib/format";
-import { GOOD_CHOICES, JAR_YEN, fmtStamp, loadClaims, loadJar } from "@/lib/jar";
+import { JAR_MAX, JAR_YEN, fmtStamp, loadClaims, loadJar } from "@/lib/jar";
 import { currentUserId, getMembers, whoOf } from "@/lib/members";
 import { cancelClaim, decideClaim, giveGood, requestClaim } from "../jar-actions";
 
@@ -89,17 +89,20 @@ export default async function GoodPage() {
       {partner && (
         <ActionForm action={giveGood} cheer={`${partner.name}にポイントをあげました`} className="card space-y-2 p-4">
           <input name="memo" maxLength={100} placeholder="何がよかった？（書かなくてもOK）" className="input" />
-          {/* 何ポイントあげるか。押して選ぶ（最初は1） */}
-          <div className="flex items-center gap-1.5" role="radiogroup" aria-label="ポイント">
-            {GOOD_CHOICES.map((n) => (
-              <label key={n} className="flex-1 cursor-pointer">
-                <input type="radio" name="points" value={n} defaultChecked={n === 1} className="peer sr-only" />
-                <span className="display block rounded-full border border-line bg-surface py-2 text-center text-base text-muted transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-sun">
-                  {n}
-                </span>
-              </label>
-            ))}
-            <span className="shrink-0 pl-0.5 text-[11px] font-bold text-muted">ポイント</span>
+          {/* 何ポイントあげるか。数字を打ち込む（最初は1） */}
+          <div className="flex items-center gap-2">
+            <input
+              name="points"
+              type="number"
+              required
+              min={1}
+              max={JAR_MAX}
+              defaultValue={1}
+              inputMode="numeric"
+              aria-label="あげるポイント"
+              className="input !w-24 text-center"
+            />
+            <span className="text-sm font-bold text-muted">ポイント</span>
           </div>
           <button type="submit" className="btn-primary w-full !py-3.5 !text-base">
             <Icon name="star" size={18} />

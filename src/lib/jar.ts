@@ -4,9 +4,13 @@ import type { JarClaim, JarEntry, Member } from "@/types/database";
 // 2つの貯金箱（良いこと貯金・悪いこと貯金）。1回が 100 円
 export const JAR_YEN = 100;
 export type JarKind = "good" | "gas";
-// 良いこと貯金で、1回にあげられるポイント
-export const GOOD_CHOICES = [1, 2, 3, 5, 10] as const;
-export const GOOD_MAX = 10;
+// 1回の操作で入れられる数の上限（良いことのポイント・悪いことの回数）。1行が1つぶんなので、打ちまちがいで行が増えすぎないようにする
+export const JAR_MAX = 50;
+// 画面から送られてきた数を、1〜JAR_MAX の整数にする（空や数字以外は 1）
+export function jarCount(v: FormDataEntryValue | null): number {
+  const n = Math.floor(Number(String(v ?? "").replace(/[^\d]/g, "")) || 1);
+  return Math.min(JAR_MAX, Math.max(1, n));
+}
 
 export type JarData = {
   counts: Record<string, number>; // 人ごとの回数（user_id → 回数）
@@ -24,7 +28,7 @@ export async function loadJar(supabase: SupabaseClient, kind: JarKind, members: 
       .select(gas ? "id,kind,member_id,memo,created_by,created_at,paid_at" : "id,kind,member_id,memo,created_by,created_at")
       .eq("kind", kind)
       .order("created_at", { ascending: false })
-      .limit(100),
+      .limit(300), // まとめて入れた分（最大 JAR_MAX 行）が途中で切れないよう、多めに読む
     ...members.map((m) =>
       supabase.from("jar_entries").select("id", { count: "exact", head: true }).eq("kind", kind).eq("member_id", m.user_id),
     ),
