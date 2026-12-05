@@ -19,12 +19,15 @@ export async function giveGood(formData: FormData) {
   revalidatePath("/", "layout");
 }
 
-// 悪いこと貯金：した人に1回ぶん足す。どちらが押してもよい
-export async function addGas(memberId: string) {
+// 悪いこと貯金：した人に、選んだ回数ぶん足す。どちらが押してもよい。
+// 押したボタン（name="member"）の値が、した人。まとめて入れた行は、記録の画面で1件にまとまる
+export async function addGas(formData: FormData) {
   const supabase = await createClient();
   const members = await getMembers(supabase);
+  const memberId = String(formData.get("member") ?? "");
   if (!members.some((m) => m.user_id === memberId)) return;
-  await supabase.from("jar_entries").insert({ kind: "gas", member_id: memberId });
+  const n = Math.min(GOOD_MAX, Math.max(1, Math.floor(Number(formData.get("count")) || 1)));
+  await supabase.from("jar_entries").insert(Array.from({ length: n }, () => ({ kind: "gas", member_id: memberId })));
   revalidatePath("/", "layout");
 }
 

@@ -5,11 +5,11 @@ import { JarHistory, JarMissing } from "@/components/Jar";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import { onColor } from "@/lib/colors";
 import { yen } from "@/lib/format";
-import { JAR_YEN, loadJar } from "@/lib/jar";
+import { GOOD_CHOICES, JAR_YEN, loadJar } from "@/lib/jar";
 import { currentUserId, getMembers } from "@/lib/members";
 import { addGas, settleGas } from "../jar-actions";
 
-// 悪いこと貯金：した人のボタンを押すと 100 円が「まだ入れていない分」に付く。
+// 悪いこと貯金：回数を選んで、した人のボタンを押すと、1回 100 円が「まだ入れていない分」に付く。
 // 本物の貯金箱に入れて「完了」を押すと、「貯まった分」（2人の合計）に移る。
 export default async function GasPage() {
   const supabase = await createClient();
@@ -26,24 +26,36 @@ export default async function GasPage() {
 
       {jar.error && <JarMissing file="0017_jar_paid.sql" />}
 
-      <div className="card space-y-2.5 p-4">
-        <p className="text-xs font-bold text-muted">した人のボタンを押す（1回 {yen(JAR_YEN)}）</p>
+      <ActionForm action={addGas} cheer="記録しました" className="card space-y-2.5 p-4">
+        {/* 何回ぶん入れるか。押して選ぶ（最初は1） */}
+        <div className="flex items-center gap-1.5" role="radiogroup" aria-label="回数">
+          {GOOD_CHOICES.map((n) => (
+            <label key={n} className="flex-1 cursor-pointer">
+              <input type="radio" name="count" value={n} defaultChecked={n === 1} className="peer sr-only" />
+              <span className="display block rounded-full border border-line bg-surface py-2 text-center text-base text-muted transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-sun">
+                {n}
+              </span>
+            </label>
+          ))}
+          <span className="shrink-0 pl-0.5 text-[11px] font-bold text-muted">回</span>
+        </div>
+        <p className="text-xs font-bold text-muted">回数を選んで、した人のボタンを押す（1回 {yen(JAR_YEN)}）</p>
         <div className="grid grid-cols-2 gap-3">
           {members.map((m) => (
-            <ActionForm key={m.user_id} action={addGas.bind(null, m.user_id)} cheer={`${m.name} +${yen(JAR_YEN)}`}>
-              <button
-                type="submit"
-                className="flex w-full flex-col items-center gap-1 rounded-2xl border border-line py-4 text-base font-bold shadow-hard transition active:scale-[0.97]"
-                style={{ background: m.color, color: onColor(m.color) }}
-              >
-                <Icon name="imp" size={24} />
-                {m.name}
-                <span className="display text-sm">+{yen(JAR_YEN)}</span>
-              </button>
-            </ActionForm>
+            <button
+              key={m.user_id}
+              type="submit"
+              name="member"
+              value={m.user_id}
+              className="flex w-full flex-col items-center gap-1 rounded-2xl border border-line py-4 text-base font-bold shadow-hard transition active:scale-[0.97]"
+              style={{ background: m.color, color: onColor(m.color) }}
+            >
+              <Icon name="imp" size={24} />
+              {m.name}
+            </button>
           ))}
         </div>
-      </div>
+      </ActionForm>
 
       {owing.length > 0 && (
         <div className="space-y-3">
