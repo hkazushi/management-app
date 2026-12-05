@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { GOOD_MAX, loadClaims } from "@/lib/jar";
+import { jarCount, loadClaims } from "@/lib/jar";
 import { currentUserId, getMembers } from "@/lib/members";
 
 // 良いこと貯金：相手にポイントをあげる（自分にはあげられない。DB 側でも止めている）。
@@ -14,19 +14,19 @@ export async function giveGood(formData: FormData) {
   const partner = members.find((m) => m.user_id !== me);
   if (!me || !partner) return;
   const memo = String(formData.get("memo") ?? "").trim().slice(0, 100) || null;
-  const n = Math.min(GOOD_MAX, Math.max(1, Math.floor(Number(formData.get("points")) || 1)));
+  const n = jarCount(formData.get("points"));
   await supabase.from("jar_entries").insert(Array.from({ length: n }, () => ({ kind: "good", member_id: partner.user_id, memo })));
   revalidatePath("/", "layout");
 }
 
-// 悪いこと貯金：した人に、選んだ回数ぶん足す。どちらが押してもよい。
+// 悪いこと貯金：した人に、打ち込んだ回数ぶん足す。どちらが押してもよい。
 // 押したボタン（name="member"）の値が、した人。まとめて入れた行は、記録の画面で1件にまとまる
 export async function addGas(formData: FormData) {
   const supabase = await createClient();
   const members = await getMembers(supabase);
   const memberId = String(formData.get("member") ?? "");
   if (!members.some((m) => m.user_id === memberId)) return;
-  const n = Math.min(GOOD_MAX, Math.max(1, Math.floor(Number(formData.get("count")) || 1)));
+  const n = jarCount(formData.get("count"));
   await supabase.from("jar_entries").insert(Array.from({ length: n }, () => ({ kind: "gas", member_id: memberId })));
   revalidatePath("/", "layout");
 }

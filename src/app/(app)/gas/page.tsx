@@ -5,11 +5,11 @@ import { JarHistory, JarMissing } from "@/components/Jar";
 import { PageTitle, SectionTitle } from "@/components/PageTitle";
 import { onColor } from "@/lib/colors";
 import { yen } from "@/lib/format";
-import { GOOD_CHOICES, JAR_YEN, loadJar } from "@/lib/jar";
+import { JAR_MAX, JAR_YEN, loadJar } from "@/lib/jar";
 import { currentUserId, getMembers } from "@/lib/members";
 import { addGas, settleGas } from "../jar-actions";
 
-// 悪いこと貯金：回数を選んで、した人のボタンを押すと、1回 100 円が「まだ入れていない分」に付く。
+// 悪いこと貯金：回数を入れて、した人のボタンを押すと、1回 100 円が「まだ入れていない分」に付く。
 // 本物の貯金箱に入れて「完了」を押すと、「貯まった分」（2人の合計）に移る。
 export default async function GasPage() {
   const supabase = await createClient();
@@ -27,19 +27,22 @@ export default async function GasPage() {
       {jar.error && <JarMissing file="0017_jar_paid.sql" />}
 
       <ActionForm action={addGas} cheer="記録しました" className="card space-y-2.5 p-4">
-        {/* 何回ぶん入れるか。押して選ぶ（最初は1） */}
-        <div className="flex items-center gap-1.5" role="radiogroup" aria-label="回数">
-          {GOOD_CHOICES.map((n) => (
-            <label key={n} className="flex-1 cursor-pointer">
-              <input type="radio" name="count" value={n} defaultChecked={n === 1} className="peer sr-only" />
-              <span className="display block rounded-full border border-line bg-surface py-2 text-center text-base text-muted transition peer-checked:border-primary peer-checked:bg-primary peer-checked:text-sun">
-                {n}
-              </span>
-            </label>
-          ))}
-          <span className="shrink-0 pl-0.5 text-[11px] font-bold text-muted">回</span>
+        {/* 何回ぶん入れるか。数字を打ち込む（最初は1） */}
+        <div className="flex items-center gap-2">
+          <input
+            name="count"
+            type="number"
+            required
+            min={1}
+            max={JAR_MAX}
+            defaultValue={1}
+            inputMode="numeric"
+            aria-label="回数"
+            className="input !w-24 text-center"
+          />
+          <span className="text-sm font-bold text-muted">回</span>
         </div>
-        <p className="text-xs font-bold text-muted">回数を選んで、した人のボタンを押す（1回 {yen(JAR_YEN)}）</p>
+        <p className="text-xs font-bold text-muted">回数を入れて、した人のボタンを押す（1回 {yen(JAR_YEN)}）</p>
         <div className="grid grid-cols-2 gap-3">
           {members.map((m) => (
             <button
