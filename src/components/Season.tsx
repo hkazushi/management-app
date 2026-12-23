@@ -1,19 +1,24 @@
-// 季節の飾り（いまはクリスマス）。
-// <html> に class="xmas" が付いているあいだだけ見える（付け外しは SeasonScript が日付で行う）。
-// 見た目の定義は globals.css の「クリスマス」の節。
+// 季節の飾り（クリスマス・正月・桜）。
+// <html> に季節の class（xmas / shogatsu / sakura）が付いているあいだだけ見える（付け外しは SeasonScript が日付で行う）。
+// 見た目の定義は globals.css の「クリスマス」「正月と桜」の節。
 
-// クリスマスの飾りを出す期間（日本時間。月日だけで判定する）
-const XMAS_FROM = "11-25";
-const XMAS_TO = "12-25";
+// 飾りを出す期間（日本時間。月日だけで判定する。年をまたぐ指定もできる）。
+// 新しい季節を足すときは、ここに1行足し、部品と CSS を同じ「class で出し分ける」形で足す。
+const SEASONS: [name: string, from: string, to: string][] = [
+  ["xmas", "11-25", "12-25"],
+  ["shogatsu", "12-26", "01-15"],
+  ["sakura", "03-15", "04-15"],
+];
 
 // 画面を描く前に、今日の日付で <html> に class を付ける。
 // ログイン画面のように作り置きされるページでも、開いた日の日付で決まるようにするため、ブラウザ側で動かす。
+// 見た目を確かめたいときは、URL に ?season=sakura のように付けると、日付に関係なくその季節になる。
 export function SeasonScript() {
-  const code = `(function(){try{var p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo"}).format(new Date()).slice(5);if(p>="${XMAS_FROM}"&&p<="${XMAS_TO}")document.documentElement.classList.add("xmas")}catch(e){}})()`;
+  const code = `(function(){try{var s=${JSON.stringify(SEASONS)},p=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo"}).format(new Date()).slice(5),q=new URLSearchParams(location.search).get("season"),n="";for(var i=0;i<s.length;i++){var f=s[i][1],t=s[i][2];if(q?q===s[i][0]:f<=t?p>=f&&p<=t:p>=f||p<=t){n=s[i][0];break}}if(n)document.documentElement.classList.add(n)}catch(e){}})()`;
   return <script dangerouslySetInnerHTML={{ __html: code }} />;
 }
 
-// 雪。粒の位置・大きさ・速さは決め打ち（毎回同じ並びにして、描き直しでちらつかないように）
+// 雪（桜の時期は、同じ粒を花びらとして使う）。粒の位置・大きさ・速さは決め打ち（毎回同じ並びにして、描き直しでちらつかないように）
 const FLAKES = Array.from({ length: 42 }, (_, i) => {
   // 0〜1 の決まった値。粒どうしが一直線に並ばないよう、よく散る式にする
   const r = (n: number) => {
@@ -53,25 +58,32 @@ export function Snow() {
   );
 }
 
-// ヘッダーの下に下げる電飾。2色の層を交互に光らせて、またたいて見せる
+// ヘッダーの下に下げる飾り。クリスマスは電飾（2色の層を交互に光らせる）、正月はしめ縄、桜は花の枝
 export function Garland() {
   return (
-    <div className="garland" aria-hidden="true">
-      <span className="garland-a" />
-      <span className="garland-b" />
-    </div>
+    <>
+      <div className="garland" aria-hidden="true">
+        <span className="garland-a" />
+        <span className="garland-b" />
+      </div>
+      <div className="shime" aria-hidden="true" />
+      <div className="hanaeda" aria-hidden="true" />
+    </>
   );
 }
 
-// 見出しの上に積もった雪
+// 見出しの上に積もった雪（桜の時期は、花びら）
 export function SnowCap() {
   return (
-    <svg className="snowcap" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true">
+    <>
+      <span className="petalcap" aria-hidden="true" />
+      <svg className="snowcap" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true">
       <path
         d="M0 0h400v7c-10 5-18-2-28 1s-14 9-26 5-12-7-24-4-16 8-28 5-10-8-24-6-14 8-26 6-14-9-28-6-12 8-26 5-12-8-24-6-16 9-28 6-12-7-24-5-14 8-26 6-12-7-22-4-12 6-16 2Z"
         fill="#FFFDF8"
       />
-    </svg>
+      </svg>
+    </>
   );
 }
 
@@ -93,6 +105,83 @@ export function Tree({ className = "" }: { className?: string }) {
         <circle cx="22" cy="46" r="2.2" fill="#FFFDF8" />
         <circle cx="40" cy="64" r="2.2" fill="#B3263A" />
         <circle cx="30" cy="56" r="2.2" fill="#B3263A" />
+      </g>
+    </svg>
+  );
+}
+
+// 門松（正月。ページ下の舞台に置く）
+export function Kadomatsu({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 60 84" className={`shogatsu-only ${className}`} aria-hidden="true">
+      {/* 松 */}
+      <g stroke="#14463A" strokeWidth="1.6" strokeLinecap="round">
+        <path d="M17 60 5 47M17 60 3 54M17 60 9 42M17 60 14 40M17 60 2 61" />
+        <path d="M43 60 55 47M43 60 57 54M43 60 51 42M43 60 46 40M43 60 58 61" />
+      </g>
+      {/* 竹（斜めに切った3本） */}
+      <path d="M19 60V32l6-8v36Z" fill="#3C7A55" />
+      <path d="M35 60V28l6-8v40Z" fill="#3C7A55" />
+      <path d="M27 60V16l6-8v52Z" fill="#2F6B4F" />
+      <g fill="#DCE8C6">
+        <ellipse cx="22" cy="28" rx="2.6" ry="4.6" transform="rotate(37 22 28)" />
+        <ellipse cx="38" cy="24" rx="2.6" ry="4.6" transform="rotate(37 38 24)" />
+        <ellipse cx="30" cy="12" rx="2.6" ry="4.6" transform="rotate(37 30 12)" />
+      </g>
+      <path d="M19 44h6M35 42h6M27 36h6M27 50h6" stroke="#0C3229" strokeWidth="1" opacity="0.45" />
+      {/* わらの土台と縄 */}
+      <rect x="13" y="60" width="34" height="21" rx="3" fill="#C9A862" />
+      <path d="M13 66h34M13 74h34" stroke="#8A6A2E" strokeWidth="1.4" />
+      <path d="M18 60v21M24 60v21M30 60v21M36 60v21M42 60v21" stroke="#8A6A2E" strokeWidth="0.6" opacity="0.5" />
+      {/* 紅白の梅 */}
+      <g fill="#B3263A">
+        <circle cx="21" cy="55.6" r="2" />
+        <circle cx="23.3" cy="57.3" r="2" />
+        <circle cx="22.4" cy="60" r="2" />
+        <circle cx="19.6" cy="60" r="2" />
+        <circle cx="18.7" cy="57.3" r="2" />
+      </g>
+      <circle cx="21" cy="58" r="1.1" fill="#E2B84B" />
+      <g fill="#FFFDF8">
+        <circle cx="39" cy="56.6" r="1.7" />
+        <circle cx="41" cy="58" r="1.7" />
+        <circle cx="40.2" cy="60.3" r="1.7" />
+        <circle cx="37.8" cy="60.3" r="1.7" />
+        <circle cx="37" cy="58" r="1.7" />
+      </g>
+      <circle cx="39" cy="58.6" r="0.9" fill="#E2B84B" />
+    </svg>
+  );
+}
+
+// 桜の木（桜の時期。ページ下の舞台に置く）
+export function SakuraTree({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 60 84" className={`sakura-only ${className}`} aria-hidden="true">
+      <path d="M27 81c1-13-1-22 1-32l-9-9 2-2 8 7 1-9h3l1 8 8-8 2 2-9 10c1 10 0 20 2 33Z" fill="#6B4A2E" />
+      <g fill="#EFA9B8">
+        <circle cx="16" cy="34" r="10" />
+        <circle cx="44" cy="32" r="10" />
+        <circle cx="30" cy="16" r="12" />
+      </g>
+      <g fill="#F6C9D3">
+        <circle cx="22" cy="24" r="10" />
+        <circle cx="39" cy="22" r="10" />
+        <circle cx="30" cy="34" r="9" />
+        <circle cx="10" cy="28" r="6" />
+        <circle cx="50" cy="26" r="6" />
+      </g>
+      <g fill="#FBE6EA">
+        <circle cx="26" cy="18" r="5" />
+        <circle cx="40" cy="28" r="4" />
+        <circle cx="17" cy="32" r="3.5" />
+      </g>
+      {/* ひらひら落ちる花びら */}
+      <g fill="#EFA9B8" className="twinkle">
+        <path d="M8 52c2-2 5-1 6 1-2 2-5 1-6-1ZM46 60c2-2 5-1 6 1-2 2-5 1-6-1Z" />
+      </g>
+      <g fill="#F6C9D3" className="twinkle twinkle-late">
+        <path d="M50 46c2-2 5-1 6 1-2 2-5 1-6-1ZM12 66c2-2 5-1 6 1-2 2-5 1-6-1Z" />
       </g>
     </svg>
   );
