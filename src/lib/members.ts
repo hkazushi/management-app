@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Member } from "@/types/database";
+import { claimsOptions } from "@/lib/supabase/jwks";
 
 // 使う人（2人）を並び順で返す
 export async function getMembers(supabase: SupabaseClient): Promise<Member[]> {
@@ -23,6 +24,6 @@ export function whoOf(members: Member[], memberId: string | null): { name: strin
 
 // ログイン中の人の id。署名をこの場で検証するので、getUser() のように毎回 Supabase まで往復しない
 export async function currentUserId(supabase: SupabaseClient): Promise<string | null> {
-  const { data } = await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims(undefined, claimsOptions());
   return data?.claims?.sub ?? null;
 }
