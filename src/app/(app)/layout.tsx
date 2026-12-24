@@ -5,6 +5,7 @@ import { Cheer } from "@/components/Cheer";
 import { MascotScene } from "@/components/MascotScene";
 import { Meerkat } from "@/components/Meerkat";
 import { Garland } from "@/components/Season";
+import { BOOT } from "@/lib/boot";
 import { logout } from "./actions";
 
 // 認証済みエリアの共通シェル。未ログインの遮断は middleware が担うため、
@@ -15,7 +16,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-dvh overflow-x-clip pb-28">
+    <div className="min-h-dvh overflow-x-clip pb-28" data-boot={BOOT}>
       <header className="sticky top-0 z-20 border-b border-line bg-bg/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-2.5">
           <Link href="/" className="flex items-center gap-2.5">
