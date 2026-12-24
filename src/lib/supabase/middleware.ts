@@ -9,6 +9,20 @@ const MW_BOOT = new Date().toISOString();
 // 全リクエストで Supabase セッションを更新し、未ログインなら /login へ誘導する。
 // （PIN ゲートでサインインすると本物のセッション Cookie が立ち、以降ここを通過できる）
 export async function updateSession(request: NextRequest) {
+  // 眠らせないための呼び出し（/warm）。ログインは確かめずに通す。
+  // ここを通すこと自体が目的（この処理を起こしておく）。あわせて、ログイン確認で使う鍵の取り先へ1回つないでおく。
+  if (request.nextUrl.pathname === "/warm") {
+    const t0 = Date.now();
+    await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/.well-known/jwks.json`, {
+      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    }).catch(() => null);
+    const res = NextResponse.next({ request });
+    res.headers.set("Server-Timing", `claims;dur=${Date.now() - t0}, mw;desc="${MW_BOOT}"`);
+    return res;
+  }
+
   let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
