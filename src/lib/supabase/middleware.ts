@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
+// この処理（入口の確認）が起きた時刻。遅さを調べるために、返事の Server-Timing に載せる
+const MW_BOOT = new Date().toISOString();
+
 // 全リクエストで Supabase セッションを更新し、未ログインなら /login へ誘導する。
 // （PIN ゲートでサインインすると本物のセッション Cookie が立ち、以降ここを通過できる）
 export async function updateSession(request: NextRequest) {
@@ -32,7 +35,9 @@ export async function updateSession(request: NextRequest) {
   // getClaims() は、セッションの署名をこの場で検証する（公開鍵は一度取ったら使い回す）。
   // getUser() と違って毎回 Supabase まで往復しないので速い。期限切れのときは中で更新される。
   // 署名を確かめない getSession() の結果は信用しないこと。間に処理を挟まないこと。
+  const t0 = Date.now();
   const { data } = await supabase.auth.getClaims();
+  const claimsMs = Date.now() - t0;
   const user = data?.claims ?? null;
 
   const path = request.nextUrl.pathname;
@@ -51,5 +56,7 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // ログインの確認にかかった時間と、この処理が起きた時刻（遅さを調べるため。中身に関わる情報は載せない）
+  supabaseResponse.headers.set("Server-Timing", `claims;dur=${claimsMs}, mw;desc="${MW_BOOT}"`);
   return supabaseResponse;
 }

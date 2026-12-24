@@ -3,10 +3,10 @@
 // しばらく誰も使わないと、関数だけでなく Supabase の窓口（データの API とログインの API）も
 // 最初の1回が 1 秒以上かかるようになる。ここから両方を1回ずつ呼んで、起こしておく。
 // ほかの画面と同じ関数に入るよう、API ではなく「その場で作る画面」にしてある。ログインの確認はしない。
+import { BOOT } from "@/lib/boot";
+
 export const dynamic = "force-dynamic";
 
-// この関数が起きた時刻。呼ぶたびに同じ値なら、眠らずに起きつづけている
-const BOOT = new Date().toISOString();
 
 // Supabase を1回ずつ呼ぶ。ログインしていない立場で読むので、RLS により中身は返ってこない（返事の速さだけが目的）
 async function ping(): Promise<string> {
