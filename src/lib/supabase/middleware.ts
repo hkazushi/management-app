@@ -1,5 +1,6 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { claimsOptions, refreshJwks } from "./jwks";
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
@@ -10,16 +11,11 @@ const MW_BOOT = new Date().toISOString();
 // （PIN ゲートでサインインすると本物のセッション Cookie が立ち、以降ここを通過できる）
 export async function updateSession(request: NextRequest) {
   // 眠らせないための呼び出し（/warm）。ログインは確かめずに通す。
-  // ここを通すこと自体が目的（この処理を起こしておく）。あわせて、ログイン確認で使う鍵の取り先へ1回つないでおく。
+  // ここを通すこと自体が目的（この処理を起こしておく）。あわせて、ログイン確認で使う鍵を取り直しておく。
   if (request.nextUrl.pathname === "/warm") {
-    const t0 = Date.now();
-    await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/.well-known/jwks.json`, {
-      headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
-      cache: "no-store",
-      signal: AbortSignal.timeout(3000),
-    }).catch(() => null);
+    const ms = await refreshJwks();
     const res = NextResponse.next({ request });
-    res.headers.set("Server-Timing", `claims;dur=${Date.now() - t0}, mw;desc="${MW_BOOT}"`);
+    res.headers.set("Server-Timing", `claims;dur=${ms}, mw;desc="${MW_BOOT}"`);
     return res;
   }
 
@@ -50,7 +46,7 @@ export async function updateSession(request: NextRequest) {
   // getUser() と違って毎回 Supabase まで往復しないので速い。期限切れのときは中で更新される。
   // 署名を確かめない getSession() の結果は信用しないこと。間に処理を挟まないこと。
   const t0 = Date.now();
-  const { data } = await supabase.auth.getClaims();
+  const { data } = await supabase.auth.getClaims(undefined, claimsOptions());
   const claimsMs = Date.now() - t0;
   const user = data?.claims ?? null;
 

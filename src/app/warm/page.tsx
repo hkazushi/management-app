@@ -4,6 +4,7 @@
 // 最初の1回が 1 秒以上かかるようになる。ここから両方を1回ずつ呼んで、起こしておく。
 // ほかの画面と同じ関数に入るよう、API ではなく「その場で作る画面」にしてある。ログインの確認はしない。
 import { BOOT } from "@/lib/boot";
+import { refreshJwks } from "@/lib/supabase/jwks";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,8 @@ async function ping(): Promise<string> {
   const opt = { cache: "no-store" as const, signal: AbortSignal.timeout(4000) };
   const res = await Promise.allSettled([
     fetch(`${url}/rest/v1/members?select=user_id&limit=1`, { ...opt, headers: { apikey: key, Authorization: `Bearer ${key}` } }).then((r) => r.status),
-    fetch(`${url}/auth/v1/.well-known/jwks.json`, { ...opt, headers: { apikey: key } }).then((r) => r.status),
+    // ログイン確認の鍵も取り直しておく（画面の側の控え。入口の側は middleware が自分で取り直す）
+    refreshJwks().then(() => 200),
   ]);
   return `${res.map((r) => (r.status === "fulfilled" ? r.value : "x")).join("/")} ${Date.now() - t0}ms`;
 }
