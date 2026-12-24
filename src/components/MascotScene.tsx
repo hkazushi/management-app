@@ -1,6 +1,6 @@
 import { Manul } from "./Manul";
 import { Meerkat } from "./Meerkat";
-import { Kadomatsu, SakuraTree, Tree } from "./Season";
+import { Ajisai, Himawari, Kadomatsu, MomijiTree, SakuraTree, Tree } from "./Season";
 
 // 肉球のあしあと
 function Paw({ className = "" }: { className?: string }) {
@@ -30,6 +30,9 @@ export function MascotScene() {
         <Tree className="absolute bottom-[5px] right-4 h-[78px] w-auto" />
         <Kadomatsu className="absolute bottom-[5px] right-4 h-[78px] w-auto" />
         <SakuraTree className="absolute bottom-[5px] right-4 h-[78px] w-auto" />
+        <Ajisai className="absolute bottom-[5px] right-4 h-[78px] w-auto" />
+        <Himawari className="absolute bottom-[5px] right-4 h-[78px] w-auto" />
+        <MomijiTree className="absolute bottom-[5px] right-4 h-[78px] w-auto" />
         <Manul className="absolute bottom-[5px] left-3 h-[62px] w-auto" />
         <div className="mascot-walk absolute bottom-[5px] left-0 w-max">
           <Meerkat className="mascot-step h-[84px] w-auto" />

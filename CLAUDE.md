@@ -74,7 +74,7 @@
 - 見出しと金額は `.display`（明朝＋欧文セリフ）。深い色の面に置く文字は生成り（`text-[#FAF4E4]`）、強調は金（`text-sun`）。
 - 色を足すときは `globals.css` の変数 → `tailwind.config.ts` の順にそろえる。予定に付けられる色は `src/lib/colors.ts`。
 - 入力欄の文字は 16px 以上（それ未満だと iPhone が入力時に画面を拡大する）。
-- 季節の飾りは `src/components/Season.tsx`。ふだんは CSS で隠してあり、`<html class="xmas">`（ほかに `shogatsu` / `sakura`）のときだけ出る。
+- 季節の飾りは `src/components/Season.tsx`。ふだんは CSS で隠してあり、`<html class="xmas">`（ほかに `shogatsu` / `sakura` / `tsuyu` / `natsu` / `aki`）のときだけ出る。
   期間を変えるときは同ファイルの `SEASONS`。新しい季節を足すときも、同じ「class で出し分ける」形にする。
   確かめるときは URL に `?season=sakura` のように付ける（日付に関係なくその季節になる）。
 - 案内役の絵は `src/components/Meerkat.tsx`（`stand` / `peek`）と `src/components/Manul.tsx`（`sit` / `peek`）。手書きの SVG。
@@ -103,6 +103,8 @@
   古いビルドの型が残っているだけ。`rm -rf .next` してからやり直す。
 - **開発サーバーの起動中に `npm run build` をすると、開発サーバーが 500 や 404 を返すようになる**（2026-11）。
   どちらも `.next` に書くため。ビルドしたら開発サーバーを止めて `.next` を消し、起動し直す。
+- **開発サーバーを止めた直後の `npm run build` が、「Creating an optimized production build」のまま CPU 0% で止まることがある**（2026-12。2回起きた）。
+  原因は未特定。止めてやり直せば通る。やり直すときは、前のコマンドに `rm -rf .next` が続いていないかを見る（後から走って、やり直し中のビルドの出力を消す）。ビルドは単独のコマンドで実行する。
 - **`tailwind.config.ts` を変えても、起動中の開発サーバーに反映されないことがある**（2026-11）。
   影や色が古いまま見えたら、開発サーバーを止めて `.next` を消し、起動し直す。
 - **PIN の数字を、仕様書・SQL のコメント・コミットメッセージに書かない**（2026-11）。
